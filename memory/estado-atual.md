@@ -110,6 +110,10 @@ Resumo em `regras.md`. Decisões que não podem regredir:
 - `previsao._eh_taxa_condominio_condo21` (exclui "compl"), usada em `main._itens_inadimplencia_tela` e na média de
   `_unidades_criticas_condo21`. Com os arquivos reais: taxa 3 × 1.553,95 = R$ 4.661,85/mês + fundo 3 × 77,72 = 233,16.
   Taxas de condomínio no relatório: 120.729,21 → ~116.546,25/mês. Testes em `test_condo21_inad_r6.py`.
+- Usuária confirmou: desconto = taxa (1.553,95) + fundo; **complemento nunca, em todos os condomínios**.
+  Group (Inadimplência detalhada) somava o complemento no "boleto inteiro" → `parsers_group.parse_arrears` tira as
+  linhas "compl" (teste em `test_group_import.py`). Alma FIN00801 já tirava. Alma PDF antigo só traz o total do
+  boleto (não dá p/ separar) — preferir FIN00801.
 - **Falta push + rebuild e reanalisar o Le Corsaire** (o estado salvo guarda o abatimento antigo).
 
 ## Trabalho de 06/11/2026 — áudio José 06/11 (Cidade de Cabo Frio, pró-labore 3.242)

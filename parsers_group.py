@@ -374,9 +374,11 @@ def parse_arrears(path):
         if set(by_month) != set(window):
             continue
         bill = by_month[window[-1]]
+        # Complemento de taxa no mesmo boleto não se abate (usuária 27/11/2026, todos os condomínios).
+        abatido = [i for i in bill if 'compl' not in norm(i['classe'])]
         items.append({'unidade': unit, 'classe': 'Boleto (taxa, fundo e água)', 'taxa_condominio': True,
                       'mes_ref': window[-1], 'vencimento': bill[0]['vencimento'],
-                      'valor': float(sum(i['valor'] for i in bill)), 'proj_rec': None, 'meses_atraso': MESES_INAD,
+                      'valor': float(sum(i['valor'] for i in abatido)), 'proj_rec': None, 'meses_atraso': MESES_INAD,
                       'critica': True, 'regra_inad': REGRA_INAD, 'sistema': 'group',
                       'linhas_origem': [i['linha_origem'] for i in bill]})
     total = round(sum(i['valor'] for i in items), 2)
