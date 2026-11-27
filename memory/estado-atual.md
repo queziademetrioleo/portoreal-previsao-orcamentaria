@@ -119,7 +119,7 @@ Resumo em `regras.md`. Decisões que não podem regredir:
 - **IPTU destacado** (usuária 27/11, todos os condomínios): `relatorio_pdf._categoria_despesa` → categoria `iptu`, linha
   "IPTU" após o seguro (PDF/Excel/Word usam a mesma tabela). Le Corsaire: conservação 7.541,61 → 6.816,24 e IPTU 725,36/mês
   (8.704,33/ano, 7 pagamentos em Despesas Diversas); subtotal igual. Teste em `test_relatorio_pdf_calculos.py`.
-  Não precisa reanalisar: basta gerar o relatório de novo após o rebuild. **Commit local, falta push + rebuild.**
+  Não precisa reanalisar: basta gerar o relatório de novo após o rebuild. **No GitHub (push 27/11); falta rebuild.**
 
 ## Trabalho de 06/11/2026 — áudio José 06/11 (Cidade de Cabo Frio, pró-labore 3.242)
 
