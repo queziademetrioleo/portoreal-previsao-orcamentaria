@@ -114,7 +114,7 @@ Resumo em `regras.md`. Decisões que não podem regredir:
   Group (Inadimplência detalhada) somava o complemento no "boleto inteiro" → `parsers_group.parse_arrears` tira as
   linhas "compl" (teste em `test_group_import.py`). Alma FIN00801 já tirava. Alma PDF antigo só traz o total do
   boleto (não dá p/ separar) — preferir FIN00801.
-- **Falta push + rebuild e reanalisar o Le Corsaire** (o estado salvo guarda o abatimento antigo).
+- **No GitHub (push 27/11); falta rebuild no EasyPanel e reanalisar o Le Corsaire** (o estado salvo guarda o abatimento antigo).
 
 ## Trabalho de 06/11/2026 — áudio José 06/11 (Cidade de Cabo Frio, pró-labore 3.242)
 
