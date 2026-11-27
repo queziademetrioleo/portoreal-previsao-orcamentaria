@@ -744,6 +744,12 @@ def _mes_tuple(m):
         return None
 
 
+def _eh_taxa_condominio_condo21(classe):
+    """Classe de taxa condominial no INAD01 do Condo21. Complemento fica fora (R8)."""
+    nc = _norm(classe or '')
+    return 'condom' in nc and ('taxa' in nc or 'tx' in nc) and 'compl' not in nc
+
+
 def _unidades_criticas_condo21(unidade_meses, unidade_itens, data_base):
     """R8 Condo21: unidade crítica = 3+ meses seguidos em aberto, sendo a sequência
     atual — o último mês devido é um dos dois meses anteriores ao relatório (ou o
@@ -770,7 +776,7 @@ def _unidades_criticas_condo21(unidade_meses, unidade_itens, data_base):
                 break
         if consec < 3:
             continue
-        tx_items = [i for i in unidade_itens[u] if 'condominio' in _norm(i.get('classe', ''))]
+        tx_items = [i for i in unidade_itens[u] if _eh_taxa_condominio_condo21(i.get('classe'))]
         base = tx_items or unidade_itens[u]
         tx_media = sum(i['valor'] for i in base) / len(base)
         criticas[u] = {'meses_consecutivos': consec, 'tx_mensal_media': tx_media,

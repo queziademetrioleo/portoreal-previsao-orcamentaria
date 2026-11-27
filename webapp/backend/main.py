@@ -487,8 +487,10 @@ def _itens_inadimplencia_tela(inad):
     for original_id, it in enumerate(inad.get('itens') or []):
         critica = it.get('critica', (it.get('meses_atraso') or 0) >= 3)
         classe = core._norm(it.get('classe'))
-        # Alma e Group marcam o que se abate (boleto inteiro; o Compl.Tx. também tem "tx").
-        eh_taxa_condominio = it.get('taxa_condominio', 'condom' in classe and ('taxa' in classe or 'tx' in classe))
+        # Alma e Group marcam o que se abate (boleto inteiro). Condo21: classe de taxa,
+        # nunca o Compl.Tx.Condomínio do mesmo mês (Le Corsaire 27/11/2026: abatia 159,63
+        # do complemento em vez da taxa de 1.553,95).
+        eh_taxa_condominio = it.get('taxa_condominio', core._eh_taxa_condominio_condo21(classe))
         if not critica or not eh_taxa_condominio:
             continue
         unidade = it.get('unidade') or ''

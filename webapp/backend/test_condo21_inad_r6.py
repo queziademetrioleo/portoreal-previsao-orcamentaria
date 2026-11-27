@@ -94,6 +94,26 @@ class InadimplenciaCondo21FundoNaTela(unittest.TestCase):
         self.assertAlmostEqual(item['valor'], 840.43)
         self.assertEqual(main._impacto_partes(estado), {'taxa': 764.03, 'fundo': 76.4})
 
+    def test_complemento_no_mesmo_mes_nao_toma_o_lugar_da_taxa(self):
+        """Le Corsaire 27/11/2026: abatia o Compl.Tx.Condomínio (159,63) em vez da taxa (1.553,95)."""
+        import main
+        itens = [{'unidade': 'AP 20', 'classe': c, 'mes_ref': m, 'vencimento': None, 'valor': v,
+                  'meses_atraso': 0, 'critica': True}
+                 for m in ('09/2026', '10/2026', '11/2026')
+                 for c, v in (('Fundo Reserva', 77.72), ('Compl.Tx.Condomínio', 159.63),
+                              ('Tx. Condomínio', 1553.95))]
+        item, = main._itens_inadimplencia_tela({'itens': itens})
+        self.assertEqual(item['classe'], 'Tx. Condomínio')
+        self.assertEqual(item['mes_ref'], '11/2026')
+        self.assertEqual(item['partes'], {'taxa': 1553.95, 'fundo': 77.72})
+
+    def test_media_da_taxa_ignora_complemento(self):
+        meses = {'AP 20': {'09/2026', '10/2026', '11/2026'}}
+        itens = {'AP 20': [{'mes_ref': m, 'classe': c, 'valor': v} for m in meses['AP 20']
+                           for c, v in (('Compl.Tx.Condomínio', 159.63), ('Tx. Condomínio', 1553.95))]}
+        crit = core._unidades_criticas_condo21(meses, itens, datetime.date(2026, 11, 26))
+        self.assertAlmostEqual(crit['AP 20']['impacto'], 1553.95)
+
     def test_montar_estado_com_inadimplencia(self):
         """Reanálise da Prainha quebrou em prod (NameError 'inad', 05/11/2026)."""
         import main

@@ -1,6 +1,6 @@
 # Estado atual — Previsão Orçamentária
 
-> Documento vivo. **Atualizar a cada mudança** (ver `CLAUDE.md`). Última atualização: 17/11/2026.
+> Documento vivo. **Atualizar a cada mudança** (ver `CLAUDE.md`). Última atualização: 27/11/2026.
 > Histórico detalhado de sessões antigas: `git log` e versões anteriores de `memory/`.
 
 ## O que é
@@ -102,7 +102,17 @@ Resumo em `regras.md`. Decisões que não podem regredir:
   `relatorio_pdf.BARRAS_ITENS` / `_item_do_grafico` (terceirização casa por 'terceiriz'). PDF, DOCX e XLSX usam o mesmo `grafico['barras']`.
   Se nenhum item existir, cai no top 5 antigo. Teste: `GraficoItensJoseTest` em `test_relatorio_xlsx.py`.
 
-## Último trabalho (06/11/2026) — áudio José 06/11 (Cidade de Cabo Frio, pró-labore 3.242)
+## Último trabalho (27/11/2026) — Le Corsaire Village Búzios (`390648011a91`, Condo21): abatia o complemento
+
+- Usuária: 3 inadimplentes (AP 20, 31, 32) e o abatimento da taxa não chegava a uma taxa.
+- Causa: no INAD01 o mês 11/2026 traz "Compl.Tx.Condomínio" (159,63) antes de "Tx. Condomínio" (1.553,95); o filtro
+  de taxa do Condo21 aceitava o complemento ("condom" + "tx") e, empatado no mês, ficava o primeiro. Abatia 3 × 159,63.
+- `previsao._eh_taxa_condominio_condo21` (exclui "compl"), usada em `main._itens_inadimplencia_tela` e na média de
+  `_unidades_criticas_condo21`. Com os arquivos reais: taxa 3 × 1.553,95 = R$ 4.661,85/mês + fundo 3 × 77,72 = 233,16.
+  Taxas de condomínio no relatório: 120.729,21 → ~116.546,25/mês. Testes em `test_condo21_inad_r6.py`.
+- **Falta push + rebuild e reanalisar o Le Corsaire** (o estado salvo guarda o abatimento antigo).
+
+## Trabalho de 06/11/2026 — áudio José 06/11 (Cidade de Cabo Frio, pró-labore 3.242)
 
 - José: pró-labore do síndico saiu R$ 3.242/mês; o certo é 1.621 (um salário mínimo, o ano todo).
 - Causa: na junção Group + Alma o grupo vem escrito "Reembolso/Pró-labore ao Síndico" (Group) e
@@ -353,7 +363,7 @@ Resumo em `regras.md`. Decisões que não podem regredir:
 
 ## Próximos passos
 
-0. **Push + rebuild no EasyPanel** (06/11: pró-labore, R6 por classe, alertas, gráfico do Excel; 10/11: gráfico só com os itens do José, ainda NÃO commitado). Reanalisar o Cabo Frio, conferir pró-labore 1.621 e perguntar ao José sobre o Contrato Terceirização de Mão de Obra (só jun/jul, R6 projeta 145.680/ano). Reanalisar a Prainha e mostrar ao José a Tx. Administração 3.070 (R6 nova). José reenvia Cidade de Cabo Frio com a Group e o
+0. **Push + rebuild no EasyPanel** (27/11: complemento no lugar da taxa na inadimplência Condo21 → reanalisar Le Corsaire `390648011a91`; 06/11: pró-labore, R6 por classe, alertas, gráfico do Excel; 10/11: gráfico só com os itens do José, ainda NÃO commitado). Reanalisar o Cabo Frio, conferir pró-labore 1.621 e perguntar ao José sobre o Contrato Terceirização de Mão de Obra (só jun/jul, R6 projeta 145.680/ano). Reanalisar a Prainha e mostrar ao José a Tx. Administração 3.070 (R6 nova). José reenvia Cidade de Cabo Frio com a Group e o
    FIN00801 no campo de inadimplência. Perguntar ao José: complemento de taxa deve ser abatido também? (hoje fica fora, como na receita ordinária). Depois: gerar de novo o relatório do Chateau
    Canões (`0973588a1d80`) — o relatório recalcula do cache, não precisa reanalisar — e conferir seguro R$ 413,34/mês.
    Regra do seguro confirmada pela usuária 29/10: última parcela × nº de parcelas ÷ 12.
