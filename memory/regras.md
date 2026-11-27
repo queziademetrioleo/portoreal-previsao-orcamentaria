@@ -32,6 +32,8 @@ fluxo (seção inteira pula de página só se não couber); assinatura presa ao 
 PDF (`relatorio_pdf.py`): considerações com inicial maiúscula por frase; composição de conservação
 omite "Outros Materiais"/"Outras despesas" e termina com "etc."; gás do Alma e do Condo21 vira um item só
 "Manutenção de Gás"; 13ª taxa de administração omitida do texto.
+**IPTU tem linha própria "IPTU"** (logo após o seguro), fora de Gastos com conservação e do texto da composição,
+mesmo lançado em Despesas Diversas — vale p/ todos os condomínios (usuária 27/11/2026, Le Corsaire). Só apresentação: valor e total não mudam.
 Reajuste COM fundo no relatório: texto do José 28/10/2026 (aluguel fora do texto) ("Caso os valores arrecadados… prática não
 recomendada —, sugerimos X%… No entanto… recomendamos Y%…"). SEM fundo no relatório (condomínio sem fundo ou "fundo no
 relatório? Não"): só "Recomendamos um reajuste de Y% na taxa condominial para os próximos 12 meses." e a consideração

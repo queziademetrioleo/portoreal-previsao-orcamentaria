@@ -304,6 +304,20 @@ class RelatorioPdfCalculosTest(unittest.TestCase):
         self.assertEqual(relatorio_pdf._componentes_conservacao(linhas, {}), [])
         self.assertEqual(relatorio_pdf._componentes_administrativas(linhas), ['Correio'])
 
+    def test_iptu_em_despesas_diversas_sai_da_conservacao_e_vira_linha_propria(self):
+        # Le Corsaire (usuária 27/11/2026, vale p/ todos): IPTU lançado em Despesas Diversas.
+        linhas = [
+            {'grupo': 'Despesas Diversas', 'classe': 'IPTU', 'final': 8704.33},
+            {'grupo': 'Despesas Diversas', 'classe': 'Manutenção de gás', 'final': 3740},
+            {'grupo': 'Despesas Diversas', 'classe': 'Seguro Incêndio', 'final': 2850.9},
+        ]
+        despesas = relatorio_pdf._consolidar_despesas_relatorio(linhas, {})
+        self.assertEqual([label for label, _ in despesas],
+                         ['Gastos com conservação', 'Seguro de Incêndio Obrigatório', 'IPTU'])
+        self.assertAlmostEqual(dict(despesas)['IPTU'], 8704.33 / 12)
+        self.assertAlmostEqual(dict(despesas)['Gastos com conservação'], 3740 / 12)
+        self.assertEqual(relatorio_pdf._componentes_conservacao(linhas, {}), ['Manutenção de Gás'])
+
     def test_contas_homonimas_sao_somadas_sem_descartar_pagamentos_iguais(self):
         linhas = [
             {'grupo': 'Contratos', 'classe': 'Contrato de Assinatura de Internet', 'final': 1200},

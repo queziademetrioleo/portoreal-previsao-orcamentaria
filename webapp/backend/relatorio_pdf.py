@@ -299,6 +299,10 @@ def _categoria_despesa(linha):
         return 'bancarias'
     if 'seguro' in classe and 'vida' not in classe:
         return 'seguro'
+    # IPTU tem linha própria, fora de Gastos com conservação, mesmo lançado em
+    # Despesas Diversas (usuária 27/11/2026, Le Corsaire; vale p/ todos).
+    if re.search(r'\biptu\b', texto):
+        return 'iptu'
     if any(t in grupo for t in ('obras', 'benfeitoria')):
         return 'obras'
     if any(t in grupo or t in classe for t in ('cartori', 'honorari')):
@@ -393,6 +397,7 @@ def _consolidar_despesas_relatorio(linhas, resumo, lancamentos=None):
         ('Gastos com conservação', lambda l: ng(l) == 'conservacao'),
         ('Tarifas Bancárias', lambda l: ng(l) == 'bancarias'),
         ('Seguro de Incêndio Obrigatório', lambda l: ng(l) == 'seguro'),
+        ('IPTU', lambda l: ng(l) == 'iptu'),
     ]
     for label, predicado in categorias:
         somar(label, predicado)

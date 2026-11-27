@@ -116,6 +116,11 @@ Resumo em `regras.md`. Decisões que não podem regredir:
   boleto (não dá p/ separar) — preferir FIN00801.
 - **No GitHub (push 27/11); falta rebuild no EasyPanel e reanalisar o Le Corsaire** (o estado salvo guarda o abatimento antigo).
 
+- **IPTU destacado** (usuária 27/11, todos os condomínios): `relatorio_pdf._categoria_despesa` → categoria `iptu`, linha
+  "IPTU" após o seguro (PDF/Excel/Word usam a mesma tabela). Le Corsaire: conservação 7.541,61 → 6.816,24 e IPTU 725,36/mês
+  (8.704,33/ano, 7 pagamentos em Despesas Diversas); subtotal igual. Teste em `test_relatorio_pdf_calculos.py`.
+  Não precisa reanalisar: basta gerar o relatório de novo após o rebuild. **Commit local, falta push + rebuild.**
+
 ## Trabalho de 06/11/2026 — áudio José 06/11 (Cidade de Cabo Frio, pró-labore 3.242)
 
 - José: pró-labore do síndico saiu R$ 3.242/mês; o certo é 1.621 (um salário mínimo, o ano todo).
