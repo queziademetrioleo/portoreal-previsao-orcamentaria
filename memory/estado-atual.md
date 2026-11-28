@@ -126,7 +126,7 @@ Resumo em `regras.md`. Decisões que não podem regredir:
   cenários → fundo preservado "pelo menos X%" (padrão 5%, campo no modal Gerar relatório → `reajuste_fundo_preservado`).
   PDF/DOCX/XLSX (fórmula do Excel inclui o ramo novo). Conferido nos PDFs do Le Corsaire com e sem fundo.
   (c) pró-labore "R$ 1,25 de diferença": usuária mandou IGNORAR (o PDF soma Reembolso Despesas Diversas 45,84/mês ao pró-labore).
-  **Commit local, falta push + rebuild.**
+  **No GitHub (push 27/11); falta rebuild.**
 
 ## Trabalho de 06/11/2026 — áudio José 06/11 (Cidade de Cabo Frio, pró-labore 3.242)
 
