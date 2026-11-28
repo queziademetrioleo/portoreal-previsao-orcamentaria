@@ -56,10 +56,17 @@ class RelatorioDocxTest(unittest.TestCase):
         self.assertTrue(any('fundo de reserva' in l.lower() for l, _ in ctx_sim['receitas']))
         self.assertFalse(any('fundo de reserva' in l.lower() for l, _ in ctx_nao['receitas']))
         self.assertEqual([o['label'] for o in ctx_nao['opcoes']], ['Receitas'])
-        self.assertFalse(any('Lembramos' in c for c in ctx_nao['consideracoes']))
-        # José 29/10/2026: sem fundo, nenhuma consideração cita o fundo de reserva
-        self.assertFalse(any('fundo de reserva' in c.lower() for c in ctx_nao['consideracoes']))
-        self.assertTrue(any('fundo de reserva' in c.lower() for c in ctx_sim['consideracoes']))
+        # José 27/11/2026: o condomínio cobra fundo → "Lembramos que o reajuste incidirá também
+        # sobre o fundo" fica mesmo com o relatório emitido sem fundo; é a única citação ao fundo.
+        lembra = [c for c in ctx_nao['consideracoes'] if 'Lembramos' in c]
+        self.assertEqual(len(lembra), 1)
+        self.assertEqual([c for c in ctx_nao['consideracoes'] if 'fundo de reserva' in c.lower()], lembra)
+        self.assertTrue(any('Lembramos' in c for c in ctx_sim['consideracoes']))
+        sem_cobranca = _estado()
+        sem_cobranca['resumo']['cenarios']['fundo_reserva_anual'] = 0
+        for pref in (True, False):
+            ctx = relatorio_pdf.montar_contexto_relatorio(sem_cobranca, com_fundo_override=pref)
+            self.assertFalse(any('fundo de reserva' in c.lower() for c in ctx['consideracoes']))
         texto = self._textos(relatorio_docx.gerar_relatorio_docx(_estado(), com_fundo_override=False))
         self.assertNotIn('Taxa de Condomínio + Fundo de Reserva', texto)
 

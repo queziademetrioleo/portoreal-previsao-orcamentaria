@@ -219,6 +219,9 @@ export default function TelaRevisao({
   const [gerando, setGerando] = useState(false)
   const [erro, setErro] = useState('')
   const [comFundo, setComFundo] = useState(true)
+  // Item 7: "pelo menos X%" quando não precisa de reajuste e o fundo é preservado (José 27/11/2026)
+  const [reajusteMinimo, setReajusteMinimo] = useState<string>(
+    String(sessao.resumo.reajuste_fundo_preservado ?? 5).replace('.', ','))
   const [formato, setFormato] = useState<FormatoRelatorio>('pdf')
   const [modalGerarAberto, setModalGerarAberto] = useState(false)
 
@@ -248,6 +251,8 @@ export default function TelaRevisao({
     try {
       const payload = buildPayload()
       payload.com_fundo = comFundo
+      const minimo = Number(reajusteMinimo.replace(',', '.'))
+      if (Number.isFinite(minimo) && minimo >= 0 && minimo <= 100) payload.reajuste_fundo_preservado = minimo
       const arquivo = await gerarRelatorio(sessao.sessao_id, payload, formato)
       const url = URL.createObjectURL(arquivo)
       const link = document.createElement('a')
@@ -633,6 +638,17 @@ export default function TelaRevisao({
               <label><input type="radio" name="fundo-reserva" checked={comFundo} onChange={() => setComFundo(true)} /> Sim</label>
               <label><input type="radio" name="fundo-reserva" checked={!comFundo} onChange={() => setComFundo(false)} /> Não</label>
             </fieldset>
+            {comFundo && (cenarios?.fundo_reserva_anual ?? 0) > 0 && (
+              <label className="gerar-modal-field">
+                <span>Reajuste sugerido se o fundo de reserva for preservado</span>
+                <div>
+                  <input type="text" inputMode="decimal" className="reajuste-input" style={{ width: '5rem' }}
+                    value={reajusteMinimo} onChange={e => setReajusteMinimo(e.target.value.replace(/[^\d,.]/g, ''))}
+                    aria-label="Percentual mínimo de reajuste sugerido quando o fundo de reserva é preservado" /> %
+                  <small> (só entra no item 7 quando nenhum cenário precisa de reajuste; 0 = não sugerir)</small>
+                </div>
+              </label>
+            )}
             <fieldset className="gerar-modal-field gerar-modal-choice">
               <legend>Formato do relatório</legend>
               <label><input type="radio" name="formato-relatorio" checked={formato === 'pdf'} onChange={() => setFormato('pdf')} /> PDF</label>

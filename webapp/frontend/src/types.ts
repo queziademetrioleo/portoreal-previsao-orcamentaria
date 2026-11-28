@@ -95,6 +95,7 @@ export interface Resumo {
   rec_mes_ref?: string | null
   n_meses_balanco?: number | null
   ultimo_reajuste?: string | null
+  reajuste_fundo_preservado?: number | null
 }
 
 export type Sistema = 'condo21' | 'alma' | 'group'

@@ -71,11 +71,14 @@ class RelatorioXlsxTest(unittest.TestCase):
                                                      (300.0, 0.0, 800.0, 0.0)):
             refs = [{'res': 'F1', 'reaj': 'F2', 'resultado': res_sem, 'reajuste': reaj_sem},
                     {'res': 'F3', 'reaj': 'F4', 'resultado': res_com, 'reajuste': reaj_com}]
-            formula, texto = relatorio_xlsx._texto_opcoes(opcoes, refs)
-            pdf = relatorio_pdf._texto_consideracao(relatorio_pdf._consideracao_opcoes(
-                [dict(o, reajuste=r['reajuste']) for o, r in zip(opcoes, refs)]))
-            self.assertEqual(texto, pdf)
-            self.assertIn('FIXED(F4*100,1)', formula)
+            for minimo in (0, 5, 2.5):
+                formula, texto = relatorio_xlsx._texto_opcoes(opcoes, refs, minimo)
+                pdf = relatorio_pdf._texto_consideracao(relatorio_pdf._consideracao_opcoes(
+                    [dict(o, reajuste=r['reajuste'], resultado=r['resultado']) for o, r in zip(opcoes, refs)],
+                    minimo))
+                self.assertEqual(texto, pdf)
+                self.assertIn('FIXED(F4*100,1)', formula)
+                self.assertEqual('pelo menos' in formula, bool(minimo))
         sem_fundo = [{'label': 'sem', 'usa_fundo': False}]
         for res, reaj in ((-1000.0, 0.079), (300.0, 0.0)):
             refs = [{'res': 'F1', 'reaj': 'F2', 'resultado': res, 'reajuste': reaj}]

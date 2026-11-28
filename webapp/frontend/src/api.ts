@@ -68,6 +68,7 @@ export interface PayloadDecisoes {
   inflacao_pct?: number | null
   ultimo_reajuste?: string | null
   com_fundo?: boolean
+  reajuste_fundo_preservado?: number | null
 }
 
 export async function criarSessao(form: {

@@ -121,6 +121,13 @@ Resumo em `regras.md`. Decisões que não podem regredir:
   (8.704,33/ano, 7 pagamentos em Despesas Diversas); subtotal igual. Teste em `test_relatorio_pdf_calculos.py`.
   Não precisa reanalisar: basta gerar o relatório de novo após o rebuild. **No GitHub (push 27/11); falta rebuild.**
 
+- **Áudios José 27/11 (Le Corsaire):** (a) frase "Lembramos que o reajuste… fundo de reserva" volta no relatório sem
+  fundo quando o condomínio cobra fundo (`fundo_cobrado` em `montar_contexto_relatorio`); (b) item 7 sem reajuste nos dois
+  cenários → fundo preservado "pelo menos X%" (padrão 5%, campo no modal Gerar relatório → `reajuste_fundo_preservado`).
+  PDF/DOCX/XLSX (fórmula do Excel inclui o ramo novo). Conferido nos PDFs do Le Corsaire com e sem fundo.
+  (c) pró-labore "R$ 1,25 de diferença": usuária mandou IGNORAR (o PDF soma Reembolso Despesas Diversas 45,84/mês ao pró-labore).
+  **Commit local, falta push + rebuild.**
+
 ## Trabalho de 06/11/2026 — áudio José 06/11 (Cidade de Cabo Frio, pró-labore 3.242)
 
 - José: pró-labore do síndico saiu R$ 3.242/mês; o certo é 1.621 (um salário mínimo, o ano todo).

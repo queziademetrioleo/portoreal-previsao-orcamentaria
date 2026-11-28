@@ -24,8 +24,8 @@ import os
 import xlsxwriter
 
 import previsao as core
-from relatorio_pdf import (FUNDO_PRESERVADO, SEM_REAJUSTE, USO_DO_FUNDO, _money, _norm, _pct,
-                           montar_contexto_relatorio)
+from relatorio_pdf import (FUNDO_PRESERVADO, MINIMO_PRESERVADO, REAJUSTE_MINIMO_PADRAO, SEM_REAJUSTE, USO_DO_FUNDO,
+                           _money, _norm, _pct, _pct_minimo, montar_contexto_relatorio)
 
 # Paleta do PDF (relatorio_pdf._HTML_TEMPLATE)
 AZUL = '#1C355E'
@@ -290,7 +290,7 @@ def _barras(f, ctx, linhas_despesa, ref_subtotal, subtotal):
     f.lin += n
 
 
-def _texto_opcoes(opcoes, refs):
+def _texto_opcoes(opcoes, refs, minimo_pct=REAJUSTE_MINIMO_PADRAO):
     """Mesmo texto de relatorio_pdf._consideracao_opcoes, já em minúsculas
     como sai de _texto_consideracao. Devolve (fórmula, texto atual)."""
     sem = refs[0]
@@ -306,11 +306,20 @@ def _texto_opcoes(opcoes, refs):
     uso = USO_DO_FUNDO.replace('Fundo de Reserva', 'fundo de reserva')
     meio = FUNDO_PRESERVADO.replace('Fundo de Reserva', 'fundo de reserva')
     sugere, recomenda, taxa = 'sugerimos um reajuste de ', 'recomendamos um reajuste de ', '% na taxa condominial'
-    formula = (f'{_str_f(uso)}&IF({com["res"]}<0,{_str_f(sugere)}&{_pct_f(com["reaj"])}&{_str_f(taxa + ".")},'
-               f'{_str_f(SEM_REAJUSTE + ".")})&{_str_f(meio)}&IF({sem["res"]}<0,{_str_f(recomenda)}&'
-               f'{_pct_f(sem["reaj"])}&{_str_f(taxa)},{_str_f(SEM_REAJUSTE)})&{_str_f(fim)}')
-    texto = (uso + (f'{sugere}{_pct(com["reajuste"])}{taxa}.' if com['resultado'] < 0 else f'{SEM_REAJUSTE}.')
-             + meio + (f'{recomenda}{_pct(sem["reajuste"])}{taxa}' if sem['resultado'] < 0 else SEM_REAJUSTE) + fim)
+    parte_uso = (f'{_str_f(uso)}&IF({com["res"]}<0,{_str_f(sugere)}&{_pct_f(com["reaj"])}&{_str_f(taxa + ".")},'
+                 f'{_str_f(SEM_REAJUSTE + ".")})&{_str_f(meio)}')
+    texto = uso + (f'{sugere}{_pct(com["reajuste"])}{taxa}.' if com['resultado'] < 0 else f'{SEM_REAJUSTE}.') + meio
+    recomendado = f'{_str_f(recomenda)}&{_pct_f(sem["reaj"])}&{_str_f(taxa + fim)}'
+    if minimo_pct > 0:
+        # Sem reajuste nos dois cenários: fundo preservado → "pelo menos X%" (José 27/11/2026).
+        minimo = MINIMO_PRESERVADO.format(pct=_pct_minimo(minimo_pct))
+        formula = (parte_uso + f'&IF({sem["res"]}<0,{recomendado},'
+                   f'IF({com["res"]}<0,{_str_f(SEM_REAJUSTE + fim)},{_str_f(minimo)}))')
+        texto += (f'{recomenda}{_pct(sem["reajuste"])}{taxa}{fim}' if sem['resultado'] < 0
+                  else SEM_REAJUSTE + fim if com['resultado'] < 0 else minimo)
+        return formula, texto
+    formula = parte_uso + f'&IF({sem["res"]}<0,{recomendado},{_str_f(SEM_REAJUSTE + fim)})'
+    texto += (f'{recomenda}{_pct(sem["reajuste"])}{taxa}' if sem['resultado'] < 0 else SEM_REAJUSTE) + fim
     return formula, texto
 
 
@@ -350,7 +359,7 @@ def _consideracoes(f, ctx, refs):
         if i == v['idx_suficiencia']:
             formula, atual = _texto_suficiencia(refs[0]['res'], refs[0]['resultado'])
         elif i == v['idx_opcoes']:
-            formula, atual = _texto_opcoes(v['opcoes'], refs)
+            formula, atual = _texto_opcoes(v['opcoes'], refs, v.get('reajuste_minimo', REAJUSTE_MINIMO_PADRAO))
         if formula:
             r = f.paragrafo(f'={_str_f(numero)}&{formula}', corpo, numero + atual)
         else:

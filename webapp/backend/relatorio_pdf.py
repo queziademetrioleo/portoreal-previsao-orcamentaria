@@ -141,12 +141,28 @@ USO_DO_FUNDO = ('Caso os valores arrecadados para a constituição do Fundo de R
 FUNDO_PRESERVADO = (' No entanto, caso os recursos do Fundo de Reserva sejam preservados para sua finalidade '
                     'original, ')
 SEM_REAJUSTE = 'não é necessário reajuste da taxa condominial'
+# Sem reajuste nos dois cenários, o texto repetia "não é necessário" duas vezes; com o
+# fundo preservado sugere-se um mínimo, editável na tela ao gerar (José 27/11/2026, Le Corsaire).
+REAJUSTE_MINIMO_PADRAO = 5.0
+MINIMO_PRESERVADO = ('sugerimos um reajuste de pelo menos {pct}% na taxa condominial para cobrir as perdas '
+                     'inflacionárias do período.')
 
 
-def _consideracao_opcoes(opcoes):
+def _reajuste_minimo_preservado(estado):
+    valor = (estado.get('resumo') or {}).get('reajuste_fundo_preservado')
+    return REAJUSTE_MINIMO_PADRAO if valor is None else max(0.0, float(valor))
+
+
+def _pct_minimo(valor):
+    return f'{valor:.1f}'.replace('.', ',').removesuffix(',0')
+
+
+def _consideracao_opcoes(opcoes, minimo_pct=REAJUSTE_MINIMO_PADRAO):
     """Texto do José Henrique (28/10/2026): X = receitas com fundo, Y = receitas
     sem fundo. Sem fundo de reserva no relatório, só a frase final com Y (José
-    29/10/2026). Opções com aluguel não entram no texto (continuam no quadro)."""
+    29/10/2026). Opções com aluguel não entram no texto (continuam no quadro).
+    Sem reajuste nos dois cenários: fundo preservado → "pelo menos minimo_pct%"
+    (José 27/11/2026; 0 = texto antigo)."""
     sem = opcoes[0]
     if not (len(opcoes) > 1 and opcoes[1]['usa_fundo']):
         if sem['reajuste'] > 0:
@@ -156,6 +172,8 @@ def _consideracao_opcoes(opcoes):
     com = opcoes[1]
     uso = (f'sugerimos um reajuste de {_pct(com["reajuste"])}% na taxa condominial.' if com['reajuste'] > 0
            else f'{SEM_REAJUSTE}.')
+    if sem['reajuste'] <= 0 and com['reajuste'] <= 0 and minimo_pct > 0:
+        return USO_DO_FUNDO + uso + FUNDO_PRESERVADO + MINIMO_PRESERVADO.format(pct=_pct_minimo(minimo_pct))
     preservado = (f'recomendamos um reajuste de {_pct(sem["reajuste"])}% na taxa condominial' if sem['reajuste'] > 0
                   else SEM_REAJUSTE)
     return USO_DO_FUNDO + uso + FUNDO_PRESERVADO + preservado + ' para os próximos 12 meses.'
@@ -655,6 +673,9 @@ def montar_contexto_relatorio(estado, logo_path=None, com_fundo_override=None):
     com_fundo = cenarios.get('com_fundo') or {}
     sem_fundo = cenarios.get('sem_fundo') or {}
     fundo_reserva_anual = cenarios.get('fundo_reserva_anual') or 0
+    # O condomínio cobra fundo? Independe de o fundo sair ou não no relatório (José 27/11/2026).
+    fundo_cobrado = fundo_reserva_anual > 0.005
+    reajuste_minimo = _reajuste_minimo_preservado(estado)
     total_previsto = resumo.get('total_previsto') or 0
     impacto_inad_mensal = resumo.get('impacto_receita_mensal') or 0
     inflacao = float(resumo.get('inflacao') or 0)
@@ -803,8 +824,10 @@ def montar_contexto_relatorio(estado, logo_path=None, com_fundo_override=None):
         )
 
     idx_opcoes = len(consideracoes)
-    consideracoes.append(_consideracao_opcoes(opcoes))
-    if fundo_reserva_anual > 0.005:
+    consideracoes.append(_consideracao_opcoes(opcoes, reajuste_minimo))
+    # Fica mesmo com o relatório emitido sem fundo: só sai se o condomínio não cobra
+    # fundo de reserva (José 27/11/2026; antes sumia com "fundo no relatório: Não").
+    if fundo_cobrado:
         consideracoes.append(
             'Lembramos que o reajuste aplicado incidirá também sobre o valor arrecadado para o Fundo de Reserva.'
         )
@@ -878,6 +901,7 @@ def montar_contexto_relatorio(estado, logo_path=None, com_fundo_override=None):
             # Considerações que dependem dos números; o XLSX as refaz em fórmula.
             'idx_suficiencia': idx_suficiencia,
             'idx_opcoes': idx_opcoes,
+            'reajuste_minimo': reajuste_minimo,
         },
     }
     return ctx

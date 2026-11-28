@@ -346,6 +346,8 @@ def _aplicar_decisoes(estado, dec):
     estado['resumo']['inflacao'] = core.INFLACAO
     if getattr(dec, 'ultimo_reajuste', None) is not None:
         estado['resumo']['ultimo_reajuste'] = dec.ultimo_reajuste or None
+    if getattr(dec, 'reajuste_fundo_preservado', None) is not None:
+        estado['resumo']['reajuste_fundo_preservado'] = round(float(dec.reajuste_fundo_preservado), 1)
     for item in estado['extraordinarias']:
         d, valor, nota = _decisao_payload(dec.extraordinarias, item['id'])
         _aplicar_decisao_editavel(item, d, valor, nota, ('aprovada', 'reprovada'))
@@ -647,6 +649,9 @@ class Decisoes(BaseModel):
     # condominial, usado no item 6 do relatorio PDF. None = nao informado.
     ultimo_reajuste: str | None = Field(default=None, max_length=7)
     com_fundo: bool = Field(default=True)  # True = incluir Fundo de Reserva nas receitas
+    # Item 7 sem reajuste nos dois cenários: "pelo menos X%" se o fundo for preservado
+    # (José 27/11/2026). None = mantém o salvo (padrão 5%); 0 = não sugerir.
+    reajuste_fundo_preservado: float | None = Field(default=None, ge=0.0, le=100.0)
 
     @field_validator('itens_manuais')
     @classmethod

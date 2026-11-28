@@ -38,6 +38,13 @@ Reajuste COM fundo no relatório: texto do José 28/10/2026 (aluguel fora do tex
 recomendada —, sugerimos X%… No entanto… recomendamos Y%…"). SEM fundo no relatório (condomínio sem fundo ou "fundo no
 relatório? Não"): só "Recomendamos um reajuste de Y% na taxa condominial para os próximos 12 meses." e a consideração
 "sem utilizar o Fundo de Reserva… suficiente" sai (José 29/10/2026). Conclusão sem frase de resultado mensal (José 28/10/2026).
+**Item 7 sem reajuste nos dois cenários** (José 27/11/2026, Le Corsaire — substitui a reversão de 17/11): uso do fundo →
+"não é necessário reajuste"; fundo preservado → "sugerimos um reajuste de pelo menos X% na taxa condominial para cobrir as
+perdas inflacionárias do período". X padrão 5%, editável no modal "Gerar relatório" (`resumo.reajuste_fundo_preservado`;
+0 = texto antigo). Com déficit em algum cenário vale o % calculado.
+**"Lembramos que o reajuste aplicado incidirá também sobre o Fundo de Reserva"** sai sempre que o condomínio **cobra** fundo,
+mesmo com "fundo no relatório? Não"; só some quando o condomínio não cobra fundo (José 27/11/2026). É a única
+citação ao fundo no relatório sem fundo.
 Avisos de importação (mês não fechado, receita fixa, diferenças balancete × pagamentos) **nunca** entram nas
 considerações: o documento vai ao condomínio; esses avisos ficam só na tela (José, 22/10/2026).
 

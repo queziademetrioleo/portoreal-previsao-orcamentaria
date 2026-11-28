@@ -153,10 +153,35 @@ class RelatorioPdfCalculosTest(unittest.TestCase):
                          'Não é necessário reajuste da taxa condominial para os próximos 12 meses.')
 
     def test_consideracao_sem_reajuste_nas_duas_partes(self):
-        texto = relatorio_pdf._consideracao_opcoes(relatorio_pdf._opcoes_receita(36000, 6000, [], 30000))
+        # Sem percentual mínimo (0%): texto antigo, as duas partes sem reajuste.
+        texto = relatorio_pdf._consideracao_opcoes(relatorio_pdf._opcoes_receita(36000, 6000, [], 30000), 0)
         self.assertIn('prática não recomendada —, não é necessário reajuste da taxa condominial.', texto)
         self.assertIn('finalidade original, não é necessário reajuste da taxa condominial para os próximos 12 meses.',
                       texto)
+
+    def test_sem_reajuste_nas_duas_partes_sugere_minimo_se_fundo_preservado(self):
+        # José 27/11/2026 (Le Corsaire): o texto repetia "não é necessário" duas vezes.
+        opcoes = relatorio_pdf._opcoes_receita(36000, 6000, [], 30000)
+        self.assertEqual(
+            relatorio_pdf._consideracao_opcoes(opcoes),
+            'Caso os valores arrecadados para a constituição do Fundo de Reserva sejam utilizados para o '
+            'custeio de despesas ordinárias — prática não recomendada —, não é necessário reajuste da taxa '
+            'condominial. No entanto, caso os recursos do Fundo de Reserva sejam preservados para sua '
+            'finalidade original, sugerimos um reajuste de pelo menos 5% na taxa condominial para cobrir as '
+            'perdas inflacionárias do período.')
+        self.assertIn('pelo menos 3,5%', relatorio_pdf._consideracao_opcoes(opcoes, 3.5))
+        # com déficit no cenário preservado vale o percentual calculado, não o mínimo
+        self.assertIn('recomendamos um reajuste de 16,7%', relatorio_pdf._consideracao_opcoes(
+            relatorio_pdf._opcoes_receita(24000, 6000, [], 28000), 5))
+        # sem fundo no relatório o mínimo não entra
+        self.assertEqual(relatorio_pdf._consideracao_opcoes(relatorio_pdf._opcoes_receita(36000, 0, [], 30000), 5),
+                         'Não é necessário reajuste da taxa condominial para os próximos 12 meses.')
+
+    def test_percentual_minimo_vem_do_estado(self):
+        estado = {'resumo': {'cenarios': {'com_fundo': {}, 'sem_fundo': {}}}}
+        self.assertEqual(relatorio_pdf._reajuste_minimo_preservado(estado), 5.0)
+        estado['resumo']['reajuste_fundo_preservado'] = 2.5
+        self.assertEqual(relatorio_pdf._reajuste_minimo_preservado(estado), 2.5)
 
     def test_consideracao_com_fundo_usa_texto_do_jose(self):
         opcoes = relatorio_pdf._opcoes_receita(24000, 6000, [], 35000)
