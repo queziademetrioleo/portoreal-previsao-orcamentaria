@@ -587,7 +587,17 @@ def read_receivables(path):
     lines = pdf_lines(path)
     text = '\n'.join(line for _, line in lines)
     period = re.search(r'Data Vencimento\s+(\d{2}/\d{2}/\d{4})\s+até\s+(\d{2}/\d{2}/\d{4})', text)
-    if not period or period[1][3:] != period[2][3:]:
+    if not period:
+        # Monte Alegre (28/11/2026): o "Por período agrupado por contas" foi
+        # anexado também neste campo e a tela pedia "um único mês", sem dizer
+        # que o arquivo era outro relatório.
+        if 'por periodo agrupado por contas' in norm(text):
+            raise ValueError('Contas a receber Almah: o arquivo enviado é o "Por período agrupado por contas" '
+                             '(demonstrativo). Anexe aqui o "Contas a receber agrupado por conta" de um único mês '
+                             'ou o "Rateio por Unidade" (XLSX).')
+        raise ValueError('Contas a receber Almah: não encontrei "Data Vencimento ... até ..." no PDF. '
+                         'Anexe o "Contas a receber agrupado por conta" de um único mês ou o "Rateio por Unidade" (XLSX).')
+    if period[1][3:] != period[2][3:]:
         raise ValueError('Contas a receber Almah: selecione um único mês de vencimento.')
     accounts, in_table = {}, False
     declared_total = None

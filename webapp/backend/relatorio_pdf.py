@@ -146,6 +146,13 @@ SEM_REAJUSTE = 'não é necessário reajuste da taxa condominial'
 REAJUSTE_MINIMO_PADRAO = 5.0
 MINIMO_PRESERVADO = ('sugerimos um reajuste de pelo menos {pct}% na taxa condominial para cobrir as perdas '
                      'inflacionárias do período.')
+# Sem usar o fundo, reajuste calculado abaixo do mínimo sobe para o mínimo (José 29/11/2026:
+# "deu 3,1%... se deu menos do que 5, a gente passa para 5"). Mesmo campo editável; 0 = % calculado.
+MINIMO_ABAIXO = 'recomendamos um reajuste de pelo menos {pct}% na taxa condominial para os próximos 12 meses.'
+
+
+def _inicial(texto):
+    return texto[0].upper() + texto[1:]
 
 
 def _reajuste_minimo_preservado(estado):
@@ -162,9 +169,13 @@ def _consideracao_opcoes(opcoes, minimo_pct=REAJUSTE_MINIMO_PADRAO):
     sem fundo. Sem fundo de reserva no relatório, só a frase final com Y (José
     29/10/2026). Opções com aluguel não entram no texto (continuam no quadro).
     Sem reajuste nos dois cenários: fundo preservado → "pelo menos minimo_pct%"
-    (José 27/11/2026; 0 = texto antigo)."""
+    (José 27/11/2026; 0 = texto antigo). Sem o fundo, % calculado abaixo do mínimo →
+    "pelo menos minimo_pct%" (José 29/11/2026)."""
     sem = opcoes[0]
+    abaixo_do_minimo = 0 < round(sem['reajuste'] * 100, 1) < minimo_pct  # reajuste é fração
     if not (len(opcoes) > 1 and opcoes[1]['usa_fundo']):
+        if abaixo_do_minimo:
+            return _inicial(MINIMO_ABAIXO.format(pct=_pct_minimo(minimo_pct)))
         if sem['reajuste'] > 0:
             return (f'Recomendamos um reajuste de {_pct(sem["reajuste"])}% na taxa condominial '
                     'para os próximos 12 meses.')
@@ -172,6 +183,8 @@ def _consideracao_opcoes(opcoes, minimo_pct=REAJUSTE_MINIMO_PADRAO):
     com = opcoes[1]
     uso = (f'sugerimos um reajuste de {_pct(com["reajuste"])}% na taxa condominial.' if com['reajuste'] > 0
            else f'{SEM_REAJUSTE}.')
+    if abaixo_do_minimo:
+        return USO_DO_FUNDO + uso + FUNDO_PRESERVADO + MINIMO_ABAIXO.format(pct=_pct_minimo(minimo_pct))
     if sem['reajuste'] <= 0 and com['reajuste'] <= 0 and minimo_pct > 0:
         return USO_DO_FUNDO + uso + FUNDO_PRESERVADO + MINIMO_PRESERVADO.format(pct=_pct_minimo(minimo_pct))
     preservado = (f'recomendamos um reajuste de {_pct(sem["reajuste"])}% na taxa condominial' if sem['reajuste'] > 0

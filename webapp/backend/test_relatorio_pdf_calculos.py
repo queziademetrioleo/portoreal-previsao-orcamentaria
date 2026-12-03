@@ -177,6 +177,24 @@ class RelatorioPdfCalculosTest(unittest.TestCase):
         self.assertEqual(relatorio_pdf._consideracao_opcoes(relatorio_pdf._opcoes_receita(36000, 0, [], 30000), 5),
                          'Não é necessário reajuste da taxa condominial para os próximos 12 meses.')
 
+    def test_reajuste_sem_fundo_abaixo_do_minimo_sobe_para_o_minimo(self):
+        # José 29/11/2026: sem usar o fundo deu 3,1% → "recomendamos um reajuste de pelo menos 5%".
+        opcoes = relatorio_pdf._opcoes_receita(97000, 6000, [], 100000)  # sem fundo 3,1%; com fundo cobre
+        self.assertEqual(round(opcoes[0]['reajuste'] * 100, 1), 3.1)
+        texto = relatorio_pdf._consideracao_opcoes(opcoes)
+        self.assertIn('prática não recomendada —, não é necessário reajuste da taxa condominial.', texto)
+        self.assertIn('finalidade original, recomendamos um reajuste de pelo menos 5% na taxa condominial '
+                      'para os próximos 12 meses.', texto)
+        self.assertNotIn('3,1', texto)
+        # campo do modal em 0 = % calculado
+        self.assertIn('recomendamos um reajuste de 3,1%', relatorio_pdf._consideracao_opcoes(opcoes, 0))
+        # sem fundo no relatório: mesma regra
+        self.assertEqual(relatorio_pdf._consideracao_opcoes(relatorio_pdf._opcoes_receita(97000, 0, [], 100000)),
+                         'Recomendamos um reajuste de pelo menos 5% na taxa condominial para os próximos 12 meses.')
+        # a partir do mínimo vale o calculado
+        self.assertIn('recomendamos um reajuste de 7,5%', relatorio_pdf._consideracao_opcoes(
+            relatorio_pdf._opcoes_receita(93000, 6000, [], 100000)))
+
     def test_percentual_minimo_vem_do_estado(self):
         estado = {'resumo': {'cenarios': {'com_fundo': {}, 'sem_fundo': {}}}}
         self.assertEqual(relatorio_pdf._reajuste_minimo_preservado(estado), 5.0)

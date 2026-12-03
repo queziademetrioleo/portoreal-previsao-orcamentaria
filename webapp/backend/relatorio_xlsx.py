@@ -24,8 +24,8 @@ import os
 import xlsxwriter
 
 import previsao as core
-from relatorio_pdf import (FUNDO_PRESERVADO, MINIMO_PRESERVADO, REAJUSTE_MINIMO_PADRAO, SEM_REAJUSTE, USO_DO_FUNDO,
-                           _money, _norm, _pct, _pct_minimo, montar_contexto_relatorio)
+from relatorio_pdf import (FUNDO_PRESERVADO, MINIMO_ABAIXO, MINIMO_PRESERVADO, REAJUSTE_MINIMO_PADRAO, SEM_REAJUSTE,
+                           USO_DO_FUNDO, _inicial, _money, _norm, _pct, _pct_minimo, montar_contexto_relatorio)
 
 # Paleta do PDF (relatorio_pdf._HTML_TEMPLATE)
 AZUL = '#1C355E'
@@ -295,31 +295,42 @@ def _texto_opcoes(opcoes, refs, minimo_pct=REAJUSTE_MINIMO_PADRAO):
     como sai de _texto_consideracao. Devolve (fórmula, texto atual)."""
     sem = refs[0]
     fim = ' para os próximos 12 meses.'
+    recomenda, taxa = 'recomendamos um reajuste de ', '% na taxa condominial'
+    # Sem o fundo, % calculado abaixo do mínimo → "pelo menos X%" (José 29/11/2026).
+    abaixo = MINIMO_ABAIXO.format(pct=_pct_minimo(minimo_pct))
+    sem_abaixo = sem['resultado'] < 0 and round(sem['reajuste'] * 100, 1) < minimo_pct
+
+    def recomendado(inicio):
+        calculado = f'{_str_f(inicio)}&{_pct_f(sem["reaj"])}&{_str_f(taxa + fim)}'
+        if minimo_pct <= 0:
+            return calculado
+        return f'IF(ROUND({sem["reaj"]}*100,1)<{minimo_pct:g},{_str_f(_inicial(abaixo) if inicio[0].isupper() else abaixo)},{calculado})'
+
     if not (len(opcoes) > 1 and opcoes[1]['usa_fundo']):  # sem fundo: só a frase final (José 29/10)
-        recomenda, taxa = 'Recomendamos um reajuste de ', '% na taxa condominial'
-        nada = SEM_REAJUSTE[0].upper() + SEM_REAJUSTE[1:]
-        formula = (f'IF({sem["res"]}<0,{_str_f(recomenda)}&{_pct_f(sem["reaj"])}&{_str_f(taxa)},'
-                   f'{_str_f(nada)})&{_str_f(fim)}')
-        texto = (f'{recomenda}{_pct(sem["reajuste"])}{taxa}' if sem['resultado'] < 0 else nada) + fim
+        inicio = _inicial(recomenda)
+        nada = _inicial(SEM_REAJUSTE) + fim
+        formula = f'IF({sem["res"]}<0,{recomendado(inicio)},{_str_f(nada)})'
+        texto = (_inicial(abaixo) if sem_abaixo else f'{inicio}{_pct(sem["reajuste"])}{taxa}{fim}'
+                 if sem['resultado'] < 0 else nada)
         return formula, texto
     com = refs[1]
     uso = USO_DO_FUNDO.replace('Fundo de Reserva', 'fundo de reserva')
     meio = FUNDO_PRESERVADO.replace('Fundo de Reserva', 'fundo de reserva')
-    sugere, recomenda, taxa = 'sugerimos um reajuste de ', 'recomendamos um reajuste de ', '% na taxa condominial'
+    sugere = 'sugerimos um reajuste de '
     parte_uso = (f'{_str_f(uso)}&IF({com["res"]}<0,{_str_f(sugere)}&{_pct_f(com["reaj"])}&{_str_f(taxa + ".")},'
                  f'{_str_f(SEM_REAJUSTE + ".")})&{_str_f(meio)}')
     texto = uso + (f'{sugere}{_pct(com["reajuste"])}{taxa}.' if com['resultado'] < 0 else f'{SEM_REAJUSTE}.') + meio
-    recomendado = f'{_str_f(recomenda)}&{_pct_f(sem["reaj"])}&{_str_f(taxa + fim)}'
+    calculado = f'{recomenda}{_pct(sem["reajuste"])}{taxa}{fim}'
     if minimo_pct > 0:
         # Sem reajuste nos dois cenários: fundo preservado → "pelo menos X%" (José 27/11/2026).
         minimo = MINIMO_PRESERVADO.format(pct=_pct_minimo(minimo_pct))
-        formula = (parte_uso + f'&IF({sem["res"]}<0,{recomendado},'
+        formula = (parte_uso + f'&IF({sem["res"]}<0,{recomendado(recomenda)},'
                    f'IF({com["res"]}<0,{_str_f(SEM_REAJUSTE + fim)},{_str_f(minimo)}))')
-        texto += (f'{recomenda}{_pct(sem["reajuste"])}{taxa}{fim}' if sem['resultado'] < 0
+        texto += (abaixo if sem_abaixo else calculado if sem['resultado'] < 0
                   else SEM_REAJUSTE + fim if com['resultado'] < 0 else minimo)
         return formula, texto
-    formula = parte_uso + f'&IF({sem["res"]}<0,{recomendado},{_str_f(SEM_REAJUSTE + fim)})'
-    texto += (f'{recomenda}{_pct(sem["reajuste"])}{taxa}' if sem['resultado'] < 0 else SEM_REAJUSTE) + fim
+    formula = parte_uso + f'&IF({sem["res"]}<0,{recomendado(recomenda)},{_str_f(SEM_REAJUSTE + fim)})'
+    texto += calculado if sem['resultado'] < 0 else SEM_REAJUSTE + fim
     return formula, texto
 
 

@@ -116,6 +116,20 @@ class MixedImportTest(unittest.TestCase):
         receita = previsao._receitas_previstas_documento(rec)
         self.assertAlmostEqual(sum(l['mensal'] for l in receita), 1587.41)  # chamada de capital fica fora
 
+    def test_receivables_field_with_balance_report_says_which_report_was_sent(self):
+        """Monte Alegre (28/11/2026): demonstrativo anexado no campo do Contas a receber."""
+        with tempfile.NamedTemporaryFile(suffix='.pdf') as handle:
+            handle.write(b'%PDF-1.4')
+            handle.flush()
+            lines = [(1, 'POR PERÍODO AGRUPADO POR CONTAS'), (1, 'Condomínio X Período 11/2025 até 10/2026')]
+            with patch.object(alma, 'pdf_lines', return_value=lines):
+                with self.assertRaisesRegex(ValueError, 'Por período agrupado por contas'):
+                    alma.read_receivables(handle.name)
+            lines = [(1, 'CONTAS A RECEBER'), (1, 'Data Vencimento 01/09/2026 até 31/10/2026')]
+            with patch.object(alma, 'pdf_lines', return_value=lines):
+                with self.assertRaisesRegex(ValueError, 'único mês de vencimento'):
+                    alma.read_receivables(handle.name)
+
     def test_fin_split_payment_takes_date_and_supplier_from_total_row(self):
         """Forte Way: duas partes sem data + linha TOTAL com data/fornecedor."""
         wb = MagicMock()

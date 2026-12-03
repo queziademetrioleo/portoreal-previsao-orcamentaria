@@ -16,7 +16,8 @@ interface Props {
 export default function TelaUpload({ onCriada, onVoltar }: Props) {
   const [sistemas, setSistemas] = useState<Sistema[]>(['condo21'])
   const [nome, setNome] = useState('')
-  const [ano, setAno] = useState(new Date().getFullYear())
+  // A previsão é sempre do ano seguinte; o campo continua editável (José 29/11/2026).
+  const [ano, setAno] = useState(new Date().getFullYear() + 1)
   const [balanual, setBalanual] = useState<File | null>(null)
   const [desbai, setDesbai] = useState<File | null>(null)
   const [rec, setRec] = useState<File | null>(null)

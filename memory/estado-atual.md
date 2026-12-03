@@ -1,6 +1,6 @@
 # Estado atual — Previsão Orçamentária
 
-> Documento vivo. **Atualizar a cada mudança** (ver `CLAUDE.md`). Última atualização: 27/11/2026.
+> Documento vivo. **Atualizar a cada mudança** (ver `CLAUDE.md`). Última atualização: 03/12/2026.
 > Histórico detalhado de sessões antigas: `git log` e versões anteriores de `memory/`.
 
 ## O que é
@@ -102,7 +102,23 @@ Resumo em `regras.md`. Decisões que não podem regredir:
   `relatorio_pdf.BARRAS_ITENS` / `_item_do_grafico` (terceirização casa por 'terceiriz'). PDF, DOCX e XLSX usam o mesmo `grafico['barras']`.
   Se nenhum item existir, cai no top 5 antigo. Teste: `GraficoItensJoseTest` em `test_relatorio_xlsx.py`.
 
-## Último trabalho (27/11/2026) — Le Corsaire Village Búzios (`390648011a91`, Condo21): abatia o complemento
+## Último trabalho (01/12/2026) — 2 áudios José 29/11
+
+- **Reajuste mínimo 5% sem usar o fundo:** cálculo deu 3,1% → item 7 agora "recomendamos um reajuste de pelo menos 5%".
+  `relatorio_pdf.MINIMO_ABAIXO` + `_consideracao_opcoes` (PDF/DOCX) e `relatorio_xlsx._texto_opcoes` (fórmula com
+  `ROUND(reaj*100,1)<X`). Campo do modal "Gerar relatório" agora aparece sempre ("Reajuste mínimo recomendado"). Regra em `regras.md`.
+- **Ano da previsão** na nova análise vem com o ano seguinte (`TelaUpload.tsx`), continua editável.
+- Testes em `test_relatorio_pdf_calculos.py` e `test_relatorio_xlsx.py`. No GitHub (push 03/12, junto com a mensagem do Contas a receber abaixo); **falta rebuild no EasyPanel**.
+
+## Trabalho de 28/11/2026 — Monte Alegre (protocolo `17ec1bcc9e3b`): mensagem errada no Contas a receber
+
+- Tela dizia "Contas a receber Almah: selecione um único mês de vencimento", mas o PDF anexado nesse campo era o
+  **"Por período agrupado por contas"** (mesmo arquivo do campo do demonstrativo, hash idêntico). Erro de upload, não do motor.
+- `parsers_alma.read_receivables` agora diz que o arquivo é o demonstrativo (ou que não achou "Data Vencimento") e o que anexar;
+  "único mês" fica só p/ quando o período cobre mais de um mês. Teste em `test_mixed_import.py`.
+- No GitHub (push 03/12); **falta rebuild**. Operação precisa reenviar com o Contas a receber (1 mês) ou o Rateio por Unidade (XLSX).
+
+## Trabalho de 27/11/2026 — Le Corsaire Village Búzios (`390648011a91`, Condo21): abatia o complemento
 
 - Usuária: 3 inadimplentes (AP 20, 31, 32) e o abatimento da taxa não chegava a uma taxa.
 - Causa: no INAD01 o mês 11/2026 traz "Compl.Tx.Condomínio" (159,63) antes de "Tx. Condomínio" (1.553,95); o filtro

@@ -68,7 +68,8 @@ class RelatorioXlsxTest(unittest.TestCase):
     def test_texto_do_reajuste_igual_ao_pdf(self):
         opcoes = [{'label': 'sem', 'usa_fundo': False}, {'label': 'com', 'usa_fundo': True}]
         for res_sem, reaj_sem, res_com, reaj_com in ((-1000.0, 0.13, -500.0, 0.10), (-1000.0, 0.13, 200.0, 0.0),
-                                                     (300.0, 0.0, 800.0, 0.0)):
+                                                     (300.0, 0.0, 800.0, 0.0), (-300.0, 0.031, 200.0, 0.0),
+                                                     (-300.0, 0.031, -100.0, 0.01)):
             refs = [{'res': 'F1', 'reaj': 'F2', 'resultado': res_sem, 'reajuste': reaj_sem},
                     {'res': 'F3', 'reaj': 'F4', 'resultado': res_com, 'reajuste': reaj_com}]
             for minimo in (0, 5, 2.5):
@@ -80,7 +81,7 @@ class RelatorioXlsxTest(unittest.TestCase):
                 self.assertIn('FIXED(F4*100,1)', formula)
                 self.assertEqual('pelo menos' in formula, bool(minimo))
         sem_fundo = [{'label': 'sem', 'usa_fundo': False}]
-        for res, reaj in ((-1000.0, 0.079), (300.0, 0.0)):
+        for res, reaj in ((-1000.0, 0.079), (300.0, 0.0), (-300.0, 0.031)):
             refs = [{'res': 'F1', 'reaj': 'F2', 'resultado': res, 'reajuste': reaj}]
             formula, texto = relatorio_xlsx._texto_opcoes(sem_fundo, refs)
             pdf = relatorio_pdf._texto_consideracao(relatorio_pdf._consideracao_opcoes(

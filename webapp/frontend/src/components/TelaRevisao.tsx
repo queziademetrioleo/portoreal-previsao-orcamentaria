@@ -219,7 +219,7 @@ export default function TelaRevisao({
   const [gerando, setGerando] = useState(false)
   const [erro, setErro] = useState('')
   const [comFundo, setComFundo] = useState(true)
-  // Item 7: "pelo menos X%" quando não precisa de reajuste e o fundo é preservado (José 27/11/2026)
+  // Item 7: "pelo menos X%" quando, sem usar o fundo, o reajuste fica abaixo de X% (José 27/11 e 29/11/2026)
   const [reajusteMinimo, setReajusteMinimo] = useState<string>(
     String(sessao.resumo.reajuste_fundo_preservado ?? 5).replace('.', ','))
   const [formato, setFormato] = useState<FormatoRelatorio>('pdf')
@@ -638,17 +638,15 @@ export default function TelaRevisao({
               <label><input type="radio" name="fundo-reserva" checked={comFundo} onChange={() => setComFundo(true)} /> Sim</label>
               <label><input type="radio" name="fundo-reserva" checked={!comFundo} onChange={() => setComFundo(false)} /> Não</label>
             </fieldset>
-            {comFundo && (cenarios?.fundo_reserva_anual ?? 0) > 0 && (
-              <label className="gerar-modal-field">
-                <span>Reajuste sugerido se o fundo de reserva for preservado</span>
-                <div>
-                  <input type="text" inputMode="decimal" className="reajuste-input" style={{ width: '5rem' }}
-                    value={reajusteMinimo} onChange={e => setReajusteMinimo(e.target.value.replace(/[^\d,.]/g, ''))}
-                    aria-label="Percentual mínimo de reajuste sugerido quando o fundo de reserva é preservado" /> %
-                  <small> (só entra no item 7 quando nenhum cenário precisa de reajuste; 0 = não sugerir)</small>
-                </div>
-              </label>
-            )}
+            <label className="gerar-modal-field">
+              <span>Reajuste mínimo recomendado (sem usar o fundo de reserva)</span>
+              <div>
+                <input type="text" inputMode="decimal" className="reajuste-input" style={{ width: '5rem' }}
+                  value={reajusteMinimo} onChange={e => setReajusteMinimo(e.target.value.replace(/[^\d,.]/g, ''))}
+                  aria-label="Percentual mínimo de reajuste recomendado sem usar o fundo de reserva" /> %
+                <small> (se o cálculo der menos, o item 7 recomenda "pelo menos" este %; 0 = usar o % calculado)</small>
+              </div>
+            </label>
             <fieldset className="gerar-modal-field gerar-modal-choice">
               <legend>Formato do relatório</legend>
               <label><input type="radio" name="formato-relatorio" checked={formato === 'pdf'} onChange={() => setFormato('pdf')} /> PDF</label>

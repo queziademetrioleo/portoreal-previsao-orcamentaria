@@ -42,6 +42,10 @@ relatório? Não"): só "Recomendamos um reajuste de Y% na taxa condominial para
 "não é necessário reajuste"; fundo preservado → "sugerimos um reajuste de pelo menos X% na taxa condominial para cobrir as
 perdas inflacionárias do período". X padrão 5%, editável no modal "Gerar relatório" (`resumo.reajuste_fundo_preservado`;
 0 = texto antigo). Com déficit em algum cenário vale o % calculado.
+**Reajuste mínimo sem usar o fundo** (José 29/11/2026): se o reajuste calculado no cenário sem fundo der entre 0 e X%
+(ex.: 3,1%), o item 7 diz "recomendamos um reajuste de pelo menos X% na taxa condominial para os próximos 12 meses."
+Vale com e sem fundo no relatório; mesmo campo X (padrão 5%; 0 = % calculado). A tabela "Reajuste necessário" segue
+mostrando o % calculado. Sem fundo no relatório e sem déficit continua "Não é necessário reajuste".
 **"Lembramos que o reajuste aplicado incidirá também sobre o Fundo de Reserva"** sai sempre que o condomínio **cobra** fundo,
 mesmo com "fundo no relatório? Não"; só some quando o condomínio não cobra fundo (José 27/11/2026). É a única
 citação ao fundo no relatório sem fundo.
